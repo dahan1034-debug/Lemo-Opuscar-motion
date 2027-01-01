@@ -33,7 +33,7 @@ void main() {
   sky += uSunColor * pow(sd, 18.0) * 0.28;       // tight glow
   sky += uSunColor * pow(sd, 3.0) * 0.07;        // wide bloom
 
-  sky = mix(sky, uGround, smoothstep(0.0, -0.10, h));
+  sky = mix(uGround, sky, smoothstep(-0.12, 0.0, h));
   vec3 mapped = pow(aces(sky * uExposure), vec3(1.0 / 2.2));
   gl_FragColor = vec4(mapped, 1.0);
 }`;

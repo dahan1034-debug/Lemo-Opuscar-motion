@@ -12,6 +12,8 @@ import { attachProps } from './props.js';
 import { Explorer } from './controls.js';
 import { createSky, createMountains, createOuterCity } from './sky.js';
 
+const PARAMS = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams('');
+
 const canvas = document.getElementById('scene');
 const loading = document.getElementById('loading');
 const loadingText = document.getElementById('loading-text');
@@ -467,10 +469,18 @@ function boot() {
       loadingText.textContent = 'تعذّر بناء المدينة: ' + err.message;
       return;
     }
+    const startHour = Number(PARAMS.get('t'));
+    if (Number.isFinite(startHour) && startHour >= 6 && startHour <= 18) state.hour = startHour;
     setTime(state.hour);
     state.explorer = new Explorer(camera, canvas, state.plan);
-    const v = VIEWPOINTS[0];
-    state.explorer.setPose(v.x, state.explorer.eye, v.z, v.yaw, v.pitch);
+    const wanted = PARAMS.get('view');
+    const v = VIEWPOINTS.find((x) => x.id === wanted) || VIEWPOINTS[0];
+    if (v.mode === 'fly') {
+      state.explorer.mode = 'fly';
+      state.explorer.setPose(v.x, v.y || 30, v.z, v.yaw, v.pitch);
+    } else {
+      state.explorer.setPose(v.x, state.explorer.eye, v.z, v.yaw, v.pitch);
+    }
     initMinimap(state.plan);
     wireHud();
     document.getElementById('location').textContent = label();

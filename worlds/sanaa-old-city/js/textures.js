@@ -43,18 +43,27 @@ function speckle(g, W, H, n, rnd, opts = {}) {
 }
 
 function grain(g, W, H, rnd, alpha = 0.05, step = 2) {
+  // per-pixel pass: far cheaper than thousands of fillRect calls
+  const img = g.getImageData(0, 0, W, H);
+  const d = img.data;
   for (let y = 0; y < H; y += step) {
     for (let x = 0; x < W; x += step) {
       const v = rnd();
-      if (v > 0.55) {
-        g.fillStyle = rgba(40, 30, 20, alpha * v);
-        g.fillRect(x, y, step, step);
-      } else if (v < 0.2) {
-        g.fillStyle = rgba(255, 250, 235, alpha * (0.5 + v));
-        g.fillRect(x, y, step, step);
+      let k = 1, add = 0;
+      if (v > 0.55) k = 1 - alpha * v;             // darker grit
+      else if (v < 0.2) add = 255 * alpha * (0.5 + v); // lighter grit
+      if (k === 1 && add === 0) continue;
+      for (let dy = 0; dy < step && y + dy < H; dy++) {
+        for (let dx = 0; dx < step && x + dx < W; dx++) {
+          const i = ((y + dy) * W + (x + dx)) * 4;
+          d[i] = d[i] * k + add;
+          d[i + 1] = d[i + 1] * k + add;
+          d[i + 2] = d[i + 2] * k + add;
+        }
       }
     }
   }
+  g.putImageData(img, 0, 0);
 }
 
 function texture(canvas, { repeat = [1, 1], srgb = true, renderer } = {}) {
