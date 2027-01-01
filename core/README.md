@@ -71,9 +71,21 @@ The styles marked ✦ in the style list (`"needs": ["image-generation"]` in thei
 
 | Command | What it does |
 |---|---|
-| `python3 core/image/gen_image.py --check` | is the Codex CLI installed and signed in? Exit 0 if so, 4 if not, with a different message for "not installed" and "not signed in". The first real image confirms that the account can generate images |
-| `python3 core/image/gen_image.py "<prompt>" --aspect 16:9 --out "<project>/gen" --name <base> [--ref <image> …] [--edit]` | one image through `codex exec` (read-only sandbox, its built-in `image_gen`) → `<project>/gen/<base>_<date-time>.png`, path printed. `--ref` attaches a reference sheet (repeatable); `--edit` changes the first `--ref` and keeps the rest of it. A wrong aspect is retried, then kept as `…_wrongaspect.png`. Exit 2 no image, 3 wrong aspect, 4 setup (no Codex, a missing reference, a bad argument) |
+| `python3 core/image/gen_image.py --check` | is an image generator set up? Prints the backend that will be used, exit 0; exit 4 when none is ready. The first real image confirms that the key or account can generate images |
+| `python3 core/image/gen_image.py "<prompt>" --aspect 16:9 --out "<project>/gen" --name <base> [--ref <image> …] [--edit]` | one image through the selected backend → `<project>/gen/<base>_<date-time>.png`, path printed. `--ref` attaches a reference sheet (repeatable); `--edit` changes the first `--ref` and keeps the rest of it. A wrong aspect is retried, then kept as `…_wrongaspect.png`. Exit 2 no image, 3 wrong aspect, 4 setup (no backend, a missing reference, a bad argument) |
 
+**Backends** (the first one that is set up is used; `LEMO_IMAGE_PROVIDER=<name>` forces one):
+
+| Backend | Setup | `--ref` / `--edit` | Notes |
+|---|---|---|---|
+| `pollinations` | `POLLINATIONS_API_KEY` (free key: https://enter.pollinations.ai/keys) | yes | free models: `tongyi-mai/z-image-turbo`, and `black-forest-labs/flux.2-klein-4b` with references; override with `POLLINATIONS_IMAGE_MODEL` |
+| `gemini` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` | yes | `GEMINI_IMAGE_MODEL`, default `gemini-2.5-flash-image` |
+| `openai` | `OPENAI_API_KEY` | yes | `OPENAI_BASE_URL`, `OPENAI_IMAGE_MODEL` (default `gpt-image-1`); works with any OpenAI-compatible images API |
+| `codex` | Codex CLI installed and `codex login` | yes | the original path, through `codex exec` and its built-in `image_gen` |
+| `classic` | none (no key, no sign-in) | no | keyless Pollinations Classic: 1 image per 45 s per IP, 768×768 max area, `sana` model, wordmark burned in. For tests only |
+
+- Keyed backends and Codex attach the `--ref` images as references; `--edit` edits the first one. A provider error is printed and the run exits 2.
+- **No backend at all**: a film in a ✦ style cannot start. Say so in the brief and offer other styles that fit the topic; never draw stand-in characters in code.
 - **Codex CLI**: installed, and signed in (`codex login`) to an account that can generate images. A failed generation prints Codex's own error (no credits, no access).
 - **Another image tool** (an image API or app, or the user's own drawings): the style's `STYLE.md` gives the prompts, sizes and file names; the user makes the images there and saves them under those names.
 - **Neither**: a film in that style cannot start. Say so in the brief and offer other styles that fit the topic; never draw stand-in characters in code.
@@ -91,6 +103,11 @@ The styles marked ✦ in the style list (`"needs": ["image-generation"]` in thei
 | `LEMO_COLOR=bt709` | `mux.sh` writes limited-range BT.709 instead of the default full-range output |
 | `WHISPER_MODEL` | Whisper model name or local folder for `asr_check.py` (same as `--model`; default `base.en` for English, `small` for Chinese, `base` otherwise) |
 | `HF_ENDPOINT` | Hugging Face mirror for the Whisper download |
+| `LEMO_IMAGE_PROVIDER` | `pollinations` · `gemini` · `openai` · `codex` · `classic`: force one image backend (default: first one set up) |
+| `POLLINATIONS_API_KEY` | Pollinations API key for `gen_image.py` (free key at https://enter.pollinations.ai/keys) |
+| `POLLINATIONS_IMAGE_MODEL` | Pollinations model override (default `tongyi-mai/z-image-turbo`, or `black-forest-labs/flux.2-klein-4b` with references) |
+| `GEMINI_API_KEY` (or `GOOGLE_API_KEY`), `GEMINI_IMAGE_MODEL` | Google Gemini image backend |
+| `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_IMAGE_MODEL` | OpenAI (or OpenAI-compatible) images backend |
 
 ## Exit codes
 
