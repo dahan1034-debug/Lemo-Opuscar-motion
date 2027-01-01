@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#1b1712" />
+<meta name="description" content="صنعاء القديمة: عالم ثلاثي الأبعاد كامل قابل للتنقل — أبراج الطوب، القَمَرية، الجامع الكبير وباب اليمن، مبنيّة بالكود في المتصفّح." />
+<title>صنعاء القديمة — عالم ثلاثي الأبعاد</title>
+<link rel="stylesheet" href="styles.css" />
+<script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p id="loading-text">جارٍ التحميل…</p>
+</div>
+
+<div id="intro">
+  <div class="intro-card">
+    <p class="kicker">عالم افتراضي · نموذج معماري</p>
+    <h1>صنعاء القديمة</h1>
+    <p class="sub">مدينة أبراج الطوب والقَمَرية، مبنيّة بالكامل في المتصفّح. امشِ في سوق الملح، ادخل الأزقة، وصعد فوق الأسطح.</p>
+    <ul class="keys">
+      <li><b>W A S D</b> أو الأسهم — الحركة</li>
+      <li><b>الفأرة</b> — النظر (اسحب داخل المشهد)</li>
+      <li><b>Shift</b> جري · <b>F</b> طيران · <b>Space</b> / <b>C</b> صعود وهبوط في الطيران · <b>H</b> إخفاء الواجهة</li>
+      <li>على الهاتف: الإبهام الأيسر يمشي، والأيمن ينظر</li>
+    </ul>
+    <button id="start-btn">ابدأ الجولة</button>
+    <p class="tiny">٢٥٠+ برجًا · جامع ومئذنة · باب اليمن · سوق · أزقة وأسطح</p>
+  </div>
+</div>
+
+<header id="bar">
+  <div id="location">سوق الملح</div>
+  <div class="bar-right">
+    <button id="mode-btn" class="pill" title="تبديل المشي/الطيران (F)">مشي</button>
+    <div class="time-box">
+      <input id="time" type="range" min="0" max="100" value="80" aria-label="وقت اليوم" />
+      <span id="time-label">15:36</span>
+    </div>
+    <button id="hud-btn" class="pill">المعالم</button>
+    <button id="legend-btn" class="pill">دليل العمارة</button>
+  </div>
+</header>
+
+<nav id="hud"><div id="viewpoints"></div></nav>
+
+<div id="minimap-wrap" title="خريطة المدينة">
+  <canvas id="minimap" width="320" height="320"></canvas>
+  <span id="compass">N</span>
+</div>
+
+<aside id="legend">
+  <button id="legend-close" aria-label="إغلاق">×</button>
+  <h2>دليل العمارة</h2>
+  <dl>
+    <dt>القَمَرية</dt>
+    <dd>نافذة نصف دائرية تُبنى من الجبس الأبيض المحفور، تُرصّ فيها قطع الزجاج الملوّن (أخضر، أزرق، عنبري) بزخرفة شمسية مشعّة. اسمها من القمر: الضوء يدخل مبعثرًا كأنه قمر.</dd>
+
+    <dt>الزابور</dt>
+    <dd>الطوب الطيني المجفّف بالشمس، مدكوك في مداميك أفقية؛ سطحه يظهر خطوط المدّات وألياف التِبن، ويتغيّر لونه من برتقالي إلى بنّي حسب تربة كل حيّ.</dd>
+
+    <dt>الأَجُر</dt>
+    <dd>الطوب المشوي الأحمر: يُستعمل في الأشرطة والزوايا والزخارف حول النوافذ وفي أعلى الواجهة. هو الذي يرسم «شبكة» الواجهة الصنعانية.</dd>
+
+    <dt>النُّورة</dt>
+    <dd>الملاط الجيري الأبيض الذي يُطلى به الطابق الأرضي والأحزمة بين الطوابق؛ يبرز على الطوب ويمنح المدينة تباينها الأبيض/الطيني.</dd>
+
+    <dt>المفارج</dt>
+    <dd>غرفة الضيافة في الطابق الأخير، أوسع من البرج تحتها، بنوافذ زجاجية تحيط بها من ثلاث جهات لرؤية المدينة والجبال.</dd>
+
+    <dt>الحاشية والفريز</dt>
+    <dd>حافة السطح الجبسية وأشرطة الزخرفة الحمراء/البيضاء (الحاشية) التي تُكلّل أعلى الجدران وتحمي الطين من المطر.</dd>
+
+    <dt>مَرازِم</dt>
+    <dd>مزاريب حجرية تدفع ماء المطر بعيدًا عن الجدار تحته.</dd>
+
+    <dt>باب اليمن</dt>
+    <dd>البوابة الجنوبية للمدينة القديمة: برجان اسطوانيان وقوس مدبّب، وعلى جانبيه حجارة الأجر والحاشية البيضاء.</dd>
+  </dl>
+  <p class="credit">أُنشئ في مستودع Lemo-Opuscar، بنمط واقعي مرتجل: أنسجة وأشكال مولّدة بالكود، وثلاثية الأبعاد بـ three.js.</p>
+</aside>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
